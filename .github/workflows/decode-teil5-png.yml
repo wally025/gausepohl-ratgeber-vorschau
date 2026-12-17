@@ -1,0 +1,28 @@
+name: decode-teil5-png
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/decode-teil5-png.yml'
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Base64 zu PNG
+        run: |
+          F=ratgeber/mauerwerk-erkennen/bilder/05-kalksandstein-formate-verbaende.png
+          if head -c 8 "$F" | grep -q 'iVBOR'; then
+            base64 -d "$F" > /tmp/t5.png
+            mv /tmp/t5.png "$F"
+            md5sum "$F"
+            git config user.name "wally025"
+            git config user.email "covalex.ai@outlook.com"
+            git add "$F"
+            git commit -m "Vorschau: Ratgeber Teil 5 – Tafel 5 PNG dekodiert (nicht live)"
+            git push
+          else
+            echo "bereits binaer"; md5sum "$F"
+          fi
